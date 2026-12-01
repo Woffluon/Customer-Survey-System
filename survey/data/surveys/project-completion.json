@@ -1,117 +1,157 @@
 {
   "token": "project-completion",
-  "title": "Efe Arabacı | Proje Teslim & Memnuniyet Anketi",
-  "description": "Tamamlanan projeyi gerçekçi biçimde değerlendirebilmem ve sonraki işlerimde geliştirmem gereken noktaları görebilmem için hazırlanmış kısa geri bildirim anketi.",
+  "title": "Efe Arabacı | Proje Teslim ve Memnuniyet Anketi",
+  "description": "Tamamlanan çalışma hakkındaki görüşlerinizi paylaşarak sonraki projelerdeki hizmet kalitemi geliştirmeme yardımcı olabilirsiniz.",
   "defaultLanguage": "tr",
   "active": true,
   "expiresAt": null,
   "respondent": {
     "collectName": true,
     "collectEmail": true,
-    "collectCompany": false
+    "collectCompany": true
   },
   "questions": [
-    {
-      "id": "business_name",
-      "type": "short_text",
-      "label": {
-        "tr": "Şirketinizin veya markanızın adı nedir? Bireysel çalışıyorsanız “Bireysel” yazabilirsiniz.",
-        "en": "What is your company or brand name? If you are working as an individual, you can enter “Individual”."
-      },
-      "required": true
-    },
     {
       "id": "overall_satisfaction",
       "type": "rating",
       "label": {
-        "tr": "Projenin genel sonucundan ne kadar memnunsunuz? 1 = hiç memnun değilim, 10 = tamamen memnunum.",
-        "en": "How satisfied are you with the overall project outcome? 1 = not satisfied at all, 10 = completely satisfied."
+        "tr": "Ortaya çıkan sonuçtan genel olarak ne kadar memnunsunuz?",
+        "en": "How satisfied are you with the overall result?"
       },
       "required": true,
       "min": 1,
-      "max": 10
+      "max": 5,
+      "minLabel": {
+        "tr": "Hiç memnun değilim",
+        "en": "Not satisfied"
+      },
+      "maxLabel": {
+        "tr": "Çok memnunum",
+        "en": "Very satisfied"
+      }
+    },
+    {
+      "id": "communication_and_process",
+      "type": "rating",
+      "label": {
+        "tr": "İletişim ve işin ilerleyiş hızını nasıl değerlendirirsiniz?",
+        "en": "How would you rate communication and project pace?"
+      },
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": {
+        "tr": "Zayıf",
+        "en": "Poor"
+      },
+      "maxLabel": {
+        "tr": "Çok iyi",
+        "en": "Excellent"
+      }
+    },
+    {
+      "id": "value_for_money",
+      "type": "rating",
+      "label": {
+        "tr": "Ödediğiniz ücret karşılığında aldığınız değeri nasıl buldunuz?",
+        "en": "How would you rate the value you received for the price?"
+      },
+      "required": true,
+      "min": 1,
+      "max": 5,
+      "minLabel": {
+        "tr": "Beklentinin altında",
+        "en": "Below expectations"
+      },
+      "maxLabel": {
+        "tr": "Beklentinin üstünde",
+        "en": "Above expectations"
+      }
     },
     {
       "id": "recommendation_score",
       "type": "rating",
       "label": {
-        "tr": "Efe Arabacı ile çalışmayı bir arkadaşınıza veya başka bir işletmeye tavsiye etme olasılığınız nedir? 1 = hiç tavsiye etmem, 10 = kesinlikle tavsiye ederim.",
-        "en": "How likely are you to recommend working with Efe Arabacı to a friend or another business? 1 = not at all likely, 10 = extremely likely."
+        "tr": "Benzer bir iş için başka bir işletmeye çalışmamızı önerir misiniz?",
+        "en": "Would you recommend working with me to another business?"
       },
       "required": true,
       "min": 1,
-      "max": 10
-    },
-    {
-      "id": "communication_rating",
-      "type": "rating",
-      "label": {
-        "tr": "İletişim ve süreç boyunca bilgilendirilme düzeyini nasıl değerlendirirsiniz? 1 = çok zayıf, 5 = çok iyi.",
-        "en": "How would you rate communication and the level of updates during the project? 1 = very poor, 5 = excellent."
+      "max": 5,
+      "minLabel": {
+        "tr": "Önermem",
+        "en": "Not likely"
       },
-      "required": true,
-      "min": 1,
-      "max": 5
-    },
-    {
-      "id": "quality_rating",
-      "type": "rating",
-      "label": {
-        "tr": "Teslim edilen işin kalite ve özen düzeyini nasıl değerlendirirsiniz? 1 = çok zayıf, 5 = çok iyi.",
-        "en": "How would you rate the quality and attention to detail of the delivered work? 1 = very poor, 5 = excellent."
-      },
-      "required": true,
-      "min": 1,
-      "max": 5
-    },
-    {
-      "id": "process_rating",
-      "type": "rating",
-      "label": {
-        "tr": "Proje sürecinin planlama, ilerleme ve teslim açısından ne kadar düzenli olduğunu düşünüyorsunuz? 1 = çok düzensiz, 5 = çok düzenli.",
-        "en": "How organized was the project in terms of planning, progress, and delivery? 1 = very disorganized, 5 = very organized."
-      },
-      "required": true,
-      "min": 1,
-      "max": 5
-    },
-    {
-      "id": "value_rating",
-      "type": "rating",
-      "label": {
-        "tr": "Ödediğiniz ücret karşılığında aldığınız değeri nasıl değerlendirirsiniz? 1 = beklentimin çok altında, 5 = beklentimin çok üzerinde.",
-        "en": "How would you rate the value you received for the price paid? 1 = far below expectations, 5 = far above expectations."
-      },
-      "required": true,
-      "min": 1,
-      "max": 5
+      "maxLabel": {
+        "tr": "Kesinlikle öneririm",
+        "en": "Definitely"
+      }
     },
     {
       "id": "best_part",
       "type": "long_text",
       "label": {
-        "tr": "Çalışma sürecinde en memnun kaldığınız şey neydi?",
-        "en": "What were you most satisfied with during the project?"
+        "tr": "Süreçte veya sonuçta en çok hoşunuza giden şey neydi?",
+        "en": "What stood out positively during the project or in the final result?"
       },
-      "required": true
-    },
-    {
-      "id": "improvement_area",
-      "type": "long_text",
-      "label": {
-        "tr": "Bir şeyi daha iyi yapabilseydim veya değiştirebilseydim sizce bu ne olurdu?",
-        "en": "If there is one thing I could have done better or differently, what would it be?"
+      "helperText": {
+        "tr": "Kısa bir not bile çok yardımcı olur.",
+        "en": "Even a short note is helpful."
       },
-      "required": true
-    },
-    {
-      "id": "difficult_part",
-      "type": "long_text",
-      "label": {
-        "tr": "Süreçte sizin için zorlayıcı, yavaş veya gereksiz hissettiren bir bölüm oldu mu? Varsa kısaca anlatabilirsiniz.",
-        "en": "Was any part of the process difficult, slow, or unnecessary from your perspective? If so, please briefly describe it."
+      "placeholder": {
+        "tr": "Örnek: Taleplerimize hızlı dönüş yapılması ve sitenin mobilde akıcı çalışması.",
+        "en": "Example: Quick replies to our requests and how smoothly the site runs on mobile."
       },
       "required": false
+    },
+    {
+      "id": "improvement_note",
+      "type": "long_text",
+      "label": {
+        "tr": "Daha iyi olabileceğini düşündüğünüz bir nokta var mı?",
+        "en": "Is there anything you think could have gone better?"
+      },
+      "helperText": {
+        "tr": "Her şey yolunda gittiyse boş bırakabilirsiniz.",
+        "en": "You can leave this blank if everything went smoothly."
+      },
+      "placeholder": {
+        "tr": "Varsa geliştirilmesini istediğiniz bir bölümü yazabilirsiniz.",
+        "en": "Share any step or detail you would improve, if any."
+      },
+      "required": false
+    },
+    {
+      "id": "testimonial_permission",
+      "type": "single_choice",
+      "label": {
+        "tr": "Görüşlerinizi portfolyomda kısa bir müşteri yorumu olarak paylaşabilir miyim?",
+        "en": "May I share your feedback as a short client quote in my portfolio?"
+      },
+      "required": false,
+      "options": [
+        {
+          "id": "with_name",
+          "label": {
+            "tr": "Evet, adım ve işletmemle birlikte paylaşılabilir",
+            "en": "Yes, with my name and business"
+          }
+        },
+        {
+          "id": "anonymous",
+          "label": {
+            "tr": "Evet, ancak isim olmadan sektör bilgisiyle paylaşılabilir",
+            "en": "Yes, anonymously with industry only"
+          }
+        },
+        {
+          "id": "private",
+          "label": {
+            "tr": "Hayır, yalnızca sizinle aramızda kalsın",
+            "en": "No, please keep it private"
+          }
+        }
+      ]
     }
   ]
 }

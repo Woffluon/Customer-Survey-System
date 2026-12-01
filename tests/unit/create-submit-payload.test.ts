@@ -16,4 +16,31 @@ describe('createSurveySubmitPayload', () => {
       language: 'en',
     });
   });
+
+  it('preserves multi-choice, rating, and conditional text answers in the payload', () => {
+    expect(createSurveySubmitPayload({
+      surveyToken: 'client-onboarding',
+      turnstileToken: 'test_token',
+      honeypot: '',
+      respondent: { name: 'Efe', email: 'efe@example.com' },
+      answers: {
+        project_type: ['website', 'application'],
+        app_workflow: 'Customer portal',
+        overall_satisfaction: 5,
+      },
+      language: 'tr',
+    })).toEqual({
+      surveyToken: 'client-onboarding',
+      surveySlug: 'client-onboarding',
+      turnstileToken: 'test_token',
+      honeypot: '',
+      respondent: { name: 'Efe', email: 'efe@example.com' },
+      answers: {
+        project_type: ['website', 'application'],
+        app_workflow: 'Customer portal',
+        overall_satisfaction: 5,
+      },
+      language: 'tr',
+    });
+  });
 });

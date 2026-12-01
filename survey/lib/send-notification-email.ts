@@ -100,7 +100,7 @@ export async function sendSurveyEmails({
     }
 
     return { success: true };
-  } catch (error) {
+  } catch {
     console.error('Survey email dispatch failed.');
     return { success: false, error: 'email_failed' };
   }

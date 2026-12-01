@@ -1,4 +1,8 @@
 {
+  "common": {
+    "skipToContent": "İçeriğe geç"
+  },
+  "skipToContent": "İçeriğe geç",
   "survey": {
     "inactive": "Bu anket artık aktif değil.",
     "expired": "Bu anketin süresi dolmuş.",
@@ -7,7 +11,8 @@
   },
   "rating": {
     "lowest": "En Düşük",
-    "highest": "En Yüksek"
+    "highest": "En Yüksek",
+    "ariaLabel": "{value} / {max} puan"
   },
   "form": {
     "submit": "Yanıtları Gönder",
@@ -32,11 +37,16 @@
   "thankYou": {
     "title": "Teşekkürler!",
     "message": "{title} yanıtınız başarıyla alındı.",
-    "generic": "Yanıtınız başarıyla gönderildi."
+    "generic": "Yanıtınız başarıyla gönderildi.",
+    "backHome": "Formlara Dön"
   },
   "language": {
     "tr": "TR",
     "en": "EN"
+  },
+  "theme": {
+    "switchToLight": "Açık temaya geç",
+    "switchToDark": "Koyu temaya geç"
   },
   "notFound": {
     "badge": "Hata 404",
@@ -45,17 +55,19 @@
     "back": "Anasayfaya Dön"
   },
   "home": {
-    "title": "Müşteri Anket & Keşif Sistemi",
-    "description": "Full-Stack Developer & UI/UX Specialist Efe Arabacı tarafından dijital ürün süreçlerini hızlandırmak, müşteri beklentilerini eksiksiz analiz etmek ve teslimat memnuniyetini en üst düzeye çıkarmak için tasarlanmıştır.",
-    "activeForms": "Aktif Anket Formları",
-    "availableCount": "{count} Form Kullanılabilir",
-    "startSurvey": "Ankete Başla",
-    "activeStatus": "Yayında & Aktif",
-    "onboardingTitle": "Proje Başlangıç & Keşif Anketi",
-    "onboardingDesc": "Projemizin hedeflerini, vizyonunu, hedef kitlesini ve başarı kriterlerini netleştirmek için hazırlanan detaylı keşif formu.",
-    "completionTitle": "Proje Teslimat & Müşteri Memnuniyeti Anketi",
-    "completionDesc": "Tamamlanan projemizin genel değerlendirmesi, memnuniyet düzeyiniz ve gelecek iş birliklerimiz için geri bildirim anketi.",
+    "title": "Müşteri Anket Formları",
+    "description": "Efe Arabacı · Küçük işletmeler ve kurumlar için web ve dijital yayın stüdyosu. Yeni bir proje başlatmak veya tamamlanan bir işi değerlendirmek için ilgili formu seçebilirsiniz.",
+    "activeForms": "Aktif Formlar",
+    "availableCount": "{count} Form",
+    "startSurvey": "Formu Aç",
+    "activeStatus": "Açık",
+    "onboardingBadge": "Yeni Proje",
+    "completionBadge": "Geri Bildirim",
+    "onboardingTitle": "Proje Başlangıç Anketi",
+    "onboardingDesc": "Yeni bir web sitesi veya uygulama projesinde hedefleri, kapsamı ve bütçeyi netleştirmek için kısa başlangıç formu.",
+    "completionTitle": "Proje Teslim ve Memnuniyet Anketi",
+    "completionDesc": "Tamamlanan bir projenin sonucunu ve çalışma sürecini değerlendirmek için kısa geri bildirim formu.",
     "rights": "Tüm hakları saklıdır.",
-    "tagline": "Full-Stack Developer & UI/UX Specialist — High Performance Web Applications"
+    "tagline": "Efe Arabacı · Küçük işletmeler ve kurumlar için web ve dijital yayın stüdyosu"
   }
 }

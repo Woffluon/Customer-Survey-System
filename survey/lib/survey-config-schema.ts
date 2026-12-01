@@ -10,40 +10,59 @@ const questionOptionSchema = z.object({
   label: localizedStringSchema,
 });
 
+const showIfConditionSchema = z
+  .object({
+    questionId: z.string().min(1),
+    equals: z.string().optional(),
+    notEquals: z.string().optional(),
+    includes: z.string().optional(),
+  })
+  .refine(
+    (cond) =>
+      cond.equals !== undefined ||
+      cond.notEquals !== undefined ||
+      cond.includes !== undefined,
+    {
+      message:
+        'showIf must define at least one condition (equals, notEquals, or includes)',
+    }
+  );
+
+const baseQuestionFields = {
+  id: z.string().min(1),
+  label: localizedStringSchema,
+  helperText: localizedStringSchema.optional(),
+  placeholder: localizedStringSchema.optional(),
+  required: z.boolean(),
+  showIf: showIfConditionSchema.optional(),
+};
+
 const questionSchema = z.discriminatedUnion('type', [
   z.object({
-    id: z.string().min(1),
+    ...baseQuestionFields,
     type: z.literal('short_text'),
-    label: localizedStringSchema,
-    required: z.boolean(),
   }),
   z.object({
-    id: z.string().min(1),
+    ...baseQuestionFields,
     type: z.literal('long_text'),
-    label: localizedStringSchema,
-    required: z.boolean(),
   }),
   z.object({
-    id: z.string().min(1),
+    ...baseQuestionFields,
     type: z.literal('single_choice'),
-    label: localizedStringSchema,
-    required: z.boolean(),
     options: z.array(questionOptionSchema).min(1),
   }),
   z.object({
-    id: z.string().min(1),
+    ...baseQuestionFields,
     type: z.literal('multi_choice'),
-    label: localizedStringSchema,
-    required: z.boolean(),
     options: z.array(questionOptionSchema).min(1),
   }),
   z.object({
-    id: z.string().min(1),
+    ...baseQuestionFields,
     type: z.literal('rating'),
-    label: localizedStringSchema,
-    required: z.boolean(),
     min: z.number().int(),
     max: z.number().int(),
+    minLabel: localizedStringSchema.optional(),
+    maxLabel: localizedStringSchema.optional(),
   }),
 ]);
 

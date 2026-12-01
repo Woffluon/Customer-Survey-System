@@ -1,4 +1,5 @@
 import type { AnswerValue, Language, Question, SurveyConfig } from './types';
+import { getVisibleQuestions } from './visibility';
 
 type ExportValue = Exclude<AnswerValue, undefined> | null;
 
@@ -45,7 +46,14 @@ interface SurveyResponseAttachment {
 }
 
 function exportValue(answer: AnswerValue): ExportValue {
-  return answer === undefined || (Array.isArray(answer) && answer.length === 0) ? null : answer;
+  if (
+    answer === undefined ||
+    answer === '' ||
+    (Array.isArray(answer) && answer.length === 0)
+  ) {
+    return null;
+  }
+  return answer;
 }
 
 function optionLabel(question: Extract<Question, { options: unknown[] }>, optionId: string, language: Language) {
@@ -79,6 +87,8 @@ export function buildSurveyResponseExport({
   language,
   submittedAt,
 }: SurveyResponseExportParams): SurveyResponseExport {
+  const visibleQuestions = getVisibleQuestions(surveyConfig.questions, answers);
+
   return {
     format: 'survey-response/v1',
     survey: {
@@ -88,7 +98,7 @@ export function buildSurveyResponseExport({
     },
     submittedAt: submittedAt.toISOString(),
     respondent: respondent ?? {},
-    answers: surveyConfig.questions.map((question) => {
+    answers: visibleQuestions.map((question) => {
       const value = exportValue(answers[question.id]);
 
       return {

@@ -10,6 +10,7 @@ import {
   Preview,
 } from '@react-email/components';
 import { SurveyConfig, AnswerValue } from './types';
+import { getVisibleQuestions } from './visibility';
 import {
   mainStyle,
   containerStyle,
@@ -52,6 +53,7 @@ export function SurveyEmailTemplate({
   ipAddress,
 }: SurveyEmailProps) {
   const previewText = `Yeni Anket Yanıtı: ${surveyConfig.title}`;
+  const visibleQuestions = getVisibleQuestions(surveyConfig.questions, answers);
 
   return (
     <Html>
@@ -99,7 +101,7 @@ export function SurveyEmailTemplate({
           {/* Responses Section */}
           <Section style={{ marginTop: '20px' }}>
             <Text style={cardTitleStyle}>Yanıtlar</Text>
-            {surveyConfig.questions.map((q, idx) => {
+            {visibleQuestions.map((q, idx) => {
               const rawAnswer = answers[q.id];
               const qLabel = q.label.tr || q.label.en;
 
@@ -111,7 +113,9 @@ export function SurveyEmailTemplate({
                   {/* Render based on Question Type */}
                   {q.type === 'rating' && (
                     <div style={ratingBoxStyle}>
-                      <span style={ratingNumberStyle}>{String(rawAnswer ?? '-')}</span>
+                      <span style={ratingNumberStyle}>
+                        {typeof rawAnswer === 'number' ? String(rawAnswer) : '-'}
+                      </span>
                       <span style={ratingMaxStyle}> / {q.max}</span>
                     </div>
                   )}
@@ -137,14 +141,19 @@ export function SurveyEmailTemplate({
                   {q.type === 'single_choice' && (
                     <Text style={answerTextStyle}>
                       {(() => {
+                        if (typeof rawAnswer !== 'string' || rawAnswer === '') {
+                          return '-';
+                        }
                         const option = q.options?.find((o) => o.id === rawAnswer);
-                        return option ? (option.label.tr || option.label.en) : (String(rawAnswer || '-'));
+                        return option ? (option.label.tr || option.label.en) : rawAnswer;
                       })()}
                     </Text>
                   )}
 
                   {(q.type === 'short_text' || q.type === 'long_text') && (
-                    <Text style={answerTextStyle}>{String(rawAnswer || '-')}</Text>
+                    <Text style={answerTextStyle}>
+                      {typeof rawAnswer === 'string' && rawAnswer.trim() !== '' ? rawAnswer : '-'}
+                    </Text>
                   )}
                 </div>
               );

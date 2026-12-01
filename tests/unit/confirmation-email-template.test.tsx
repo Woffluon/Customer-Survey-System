@@ -16,7 +16,7 @@ describe('SurveyConfirmationEmailTemplate', () => {
     expect(html).toContain('Yanıtınız alındı');
     expect(html).toContain('Ayşe Yılmaz');
     expect(html).toContain('Proje Başlangıç Anketi');
-    expect(html).toContain('#d94625');
+    expect(html).toContain('#c73b1c');
     expect(html).not.toContain('Gizli anket yanıtı');
     expect(html).not.toContain('127.0.0.1');
   });

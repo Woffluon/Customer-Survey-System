@@ -1,4 +1,8 @@
 {
+  "common": {
+    "skipToContent": "Skip to content"
+  },
+  "skipToContent": "Skip to content",
   "survey": {
     "inactive": "This survey is no longer active.",
     "expired": "This survey has expired.",
@@ -7,7 +11,8 @@
   },
   "rating": {
     "lowest": "Lowest",
-    "highest": "Highest"
+    "highest": "Highest",
+    "ariaLabel": "Rate {value} out of {max}"
   },
   "form": {
     "submit": "Submit Responses",
@@ -32,11 +37,16 @@
   "thankYou": {
     "title": "Thank You!",
     "message": "Your response to {title} has been received.",
-    "generic": "Your response has been submitted successfully."
+    "generic": "Your response has been submitted successfully.",
+    "backHome": "Back to Forms"
   },
   "language": {
     "tr": "TR",
     "en": "EN"
+  },
+  "theme": {
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
   },
   "notFound": {
     "badge": "Error 404",
@@ -45,17 +55,19 @@
     "back": "Back to Homepage"
   },
   "home": {
-    "title": "Client Survey & Discovery System",
-    "description": "Crafted by Full-Stack Developer & UI/UX Specialist Efe Arabacı to streamline digital product workflows, analyze client expectations, and maximize delivery satisfaction.",
-    "activeForms": "Active Survey Forms",
-    "availableCount": "{count} Forms Available",
-    "startSurvey": "Start Survey",
-    "activeStatus": "Live & Active",
-    "onboardingTitle": "Project Kickoff & Discovery Survey",
-    "onboardingDesc": "Discovery survey designed to clarify project goals, vision, target audience, and key success criteria.",
-    "completionTitle": "Project Delivery & Client Satisfaction Survey",
-    "completionDesc": "Feedback survey for evaluating overall project outcomes, satisfaction level, and future collaboration opportunities.",
+    "title": "Client Survey Forms",
+    "description": "Efe Arabacı · Web and digital publishing studio for small businesses and organizations. Choose a form to start a new project or share feedback on completed work.",
+    "activeForms": "Active Forms",
+    "availableCount": "{count} Forms",
+    "startSurvey": "Open Form",
+    "activeStatus": "Open",
+    "onboardingBadge": "New Project",
+    "completionBadge": "Feedback",
+    "onboardingTitle": "Project Onboarding Survey",
+    "onboardingDesc": "Short kickoff form to align on goals, scope, and budget for a new website or application project.",
+    "completionTitle": "Project Completion & Satisfaction Survey",
+    "completionDesc": "Short feedback form to evaluate the final outcome and collaboration after project delivery.",
     "rights": "All rights reserved.",
-    "tagline": "Full-Stack Developer & UI/UX Specialist — High Performance Web Applications"
+    "tagline": "Efe Arabacı · Web and digital publishing studio for small businesses and organizations"
   }
 }

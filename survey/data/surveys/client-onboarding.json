@@ -1,7 +1,7 @@
 {
   "token": "client-onboarding",
-  "title": "Efe Arabacı | Proje Başlangıç & Keşif Anketi",
-  "description": "Projeyi doğru anlamam, öncelikleri netleştirmem ve geliştirme sürecini beklentilerinize göre planlamam için hazırlanmış kısa keşif anketi.",
+  "title": "Efe Arabacı | Proje Başlangıç Anketi",
+  "description": "İhtiyacınızı anlamak ve size uygun bir çalışma planı ile teklif hazırlamak için kısa başlangıç formu.",
   "defaultLanguage": "tr",
   "active": true,
   "expiresAt": null,
@@ -15,234 +15,114 @@
       "id": "business_name",
       "type": "short_text",
       "label": {
-        "tr": "Şirketinizin veya markanızın adı nedir? Bireysel çalışıyorsanız “Bireysel” yazabilirsiniz.",
-        "en": "What is your company or brand name? If you are working as an individual, you can enter “Individual”."
+        "tr": "İşletmenizin veya markanızın adı nedir?",
+        "en": "What is your business or brand name?"
+      },
+      "helperText": {
+        "tr": "Henüz bir marka adı yoksa ya da bireysel çalışıyorsanız kendi adınızı yazabilirsiniz.",
+        "en": "If you do not have a brand name yet or work independently, you can enter your own name."
+      },
+      "placeholder": {
+        "tr": "Örnek: Kuzey Diş Kliniği veya Bireysel",
+        "en": "Example: North Dental Clinic or Individual"
       },
       "required": true
     },
     {
-      "id": "project_services",
+      "id": "project_type",
       "type": "multi_choice",
       "label": {
-        "tr": "Bu projede hangi hizmetlere ihtiyacınız var?",
-        "en": "Which services do you need for this project?"
+        "tr": "Nasıl bir web sitesi veya dijital ürün yaptırmak istiyorsunuz?",
+        "en": "What kind of website or digital product do you want to build?"
+      },
+      "helperText": {
+        "tr": "Birden fazla seçenek işaretleyebilirsiniz.",
+        "en": "You can select more than one option."
       },
       "required": true,
       "options": [
         {
-          "id": "website",
+          "id": "corporate_website",
           "label": {
-            "tr": "Web sitesi",
-            "en": "Website"
+            "tr": "Kurumsal veya tanıtım web sitesi",
+            "en": "Company or showcase website"
           }
         },
         {
-          "id": "web_app",
+          "id": "blog_publishing",
           "label": {
-            "tr": "Web uygulaması",
-            "en": "Web application"
+            "tr": "Blog veya yazı yayın sitesi",
+            "en": "Blog or editorial publishing site"
           }
         },
         {
-          "id": "mobile_app",
+          "id": "application",
           "label": {
-            "tr": "Mobil uygulama",
-            "en": "Mobile application"
+            "tr": "Özel web uygulaması veya müşteri portalı",
+            "en": "Custom web application or client portal"
           }
         },
         {
-          "id": "ui_ux",
+          "id": "digital_magazine",
           "label": {
-            "tr": "UI/UX tasarımı",
-            "en": "UI/UX design"
+            "tr": "Dijital dergi veya süreli yayın",
+            "en": "Digital magazine or periodical"
           }
         },
         {
-          "id": "seo",
+          "id": "optimization",
           "label": {
-            "tr": "SEO çalışması",
-            "en": "SEO"
+            "tr": "Mevcut siteyi hızlandırma veya iş akışı düzenleme",
+            "en": "Speeding up an existing site or streamlining workflows"
           }
         },
         {
-          "id": "performance",
+          "id": "unsure",
           "label": {
-            "tr": "Hız ve performans iyileştirmesi",
-            "en": "Speed and performance optimization"
-          }
-        },
-        {
-          "id": "automation",
-          "label": {
-            "tr": "Otomasyon",
-            "en": "Automation"
+            "tr": "Henüz karar vermedim, yönlendirmeye açığım",
+            "en": "Not sure yet, open to recommendations"
           }
         }
       ]
     },
     {
-      "id": "project_summary",
+      "id": "project_goal",
       "type": "long_text",
       "label": {
-        "tr": "Projeyi kendi cümlelerinizle kısaca anlatır mısınız? Ne yapmak istiyorsunuz ve sonunda nasıl bir sonuç ortaya çıkmasını bekliyorsunuz?",
-        "en": "Could you briefly describe the project in your own words? What do you want to build and what outcome do you expect?"
+        "tr": "Bu çalışma ile neyi başarmak istiyorsunuz?",
+        "en": "What do you want this project to achieve?"
+      },
+      "helperText": {
+        "tr": "Kime ulaşmak istediğinizi ve ziyaretçinin sitenizde ne yapmasını beklediğinizi kısaca anlatın.",
+        "en": "Briefly share who you want to reach and what you want visitors to do on your site."
+      },
+      "placeholder": {
+        "tr": "Örnek: Kliniğimiz için hastaların hizmetleri inceleyip kolayca randevu talebi bırakabileceği bir site istiyoruz.",
+        "en": "Example: We want a website for our bakery where customers can browse daily products and send catering inquiries."
       },
       "required": true
-    },
-    {
-      "id": "target_audience",
-      "type": "short_text",
-      "label": {
-        "tr": "Bu ürün veya hizmeti esas olarak kimler kullanacak?",
-        "en": "Who will primarily use this product or service?"
-      },
-      "required": true
-    },
-    {
-      "id": "feature_priorities",
-      "type": "long_text",
-      "label": {
-        "tr": "İstediğiniz özellikleri iki gruba ayırabilir misiniz: mutlaka olması gerekenler ve olsa iyi olur dedikleriniz?",
-        "en": "Can you split the features you want into two groups: must-have features and nice-to-have features?"
-      },
-      "required": true
-    },
-    {
-      "id": "budget_range",
-      "type": "single_choice",
-      "label": {
-        "tr": "Proje için ayırmayı düşündüğünüz yaklaşık bütçe hangi aralıkta?",
-        "en": "What approximate budget range are you considering for the project?"
-      },
-      "required": true,
-      "options": [
-        {
-          "id": "5000_10000",
-          "label": {
-            "tr": "5.000 – 10.000 TL",
-            "en": "TRY 5,000–10,000"
-          }
-        },
-        {
-          "id": "10000_15000",
-          "label": {
-            "tr": "10.000 – 15.000 TL",
-            "en": "TRY 10,000–15,000"
-          }
-        },
-        {
-          "id": "15000_25000",
-          "label": {
-            "tr": "15.000 – 25.000 TL",
-            "en": "TRY 15,000–25,000"
-          }
-        },
-        {
-          "id": "25000_40000",
-          "label": {
-            "tr": "25.000 – 40.000 TL",
-            "en": "TRY 25,000–40,000"
-          }
-        },
-        {
-          "id": "40000_60000",
-          "label": {
-            "tr": "40.000 – 60.000 TL",
-            "en": "TRY 40,000–60,000"
-          }
-        },
-        {
-          "id": "60000_100000",
-          "label": {
-            "tr": "60.000 – 100.000 TL",
-            "en": "TRY 60,000–100,000"
-          }
-        },
-        {
-          "id": "over_100000",
-          "label": {
-            "tr": "100.000 TL üzeri",
-            "en": "Over TRY 100,000"
-          }
-        },
-        {
-          "id": "not_decided",
-          "label": {
-            "tr": "Henüz belirlenmedi",
-            "en": "Not decided yet"
-          }
-        }
-      ]
-    },
-    {
-      "id": "target_date",
-      "type": "short_text",
-      "label": {
-        "tr": "Projenin tamamlanmasını veya yayına alınmasını istediğiniz tarih nedir? Kesin bir tarih yoksa yaklaşık bir dönem yazabilirsiniz.",
-        "en": "When would you like the project to be completed or launched? If there is no fixed date, an approximate period is fine."
-      },
-      "required": true
-    },
-    {
-      "id": "urgency",
-      "type": "single_choice",
-      "label": {
-        "tr": "Bu tarih sizin için ne kadar esnek?",
-        "en": "How flexible is that timeline?"
-      },
-      "required": true,
-      "options": [
-        {
-          "id": "flexible",
-          "label": {
-            "tr": "Oldukça esnek",
-            "en": "Very flexible"
-          }
-        },
-        {
-          "id": "somewhat_flexible",
-          "label": {
-            "tr": "Bir miktar esnek",
-            "en": "Somewhat flexible"
-          }
-        },
-        {
-          "id": "important_date",
-          "label": {
-            "tr": "Belirttiğim tarihe yetişmesi önemli",
-            "en": "Meeting the stated date is important"
-          }
-        },
-        {
-          "id": "urgent",
-          "label": {
-            "tr": "Mümkün olan en kısa sürede tamamlanmalı",
-            "en": "It should be completed as soon as possible"
-          }
-        }
-      ]
     },
     {
       "id": "project_status",
       "type": "single_choice",
       "label": {
-        "tr": "Bu çalışma sıfırdan mı yapılacak, yoksa mevcut bir ürün/sistem üzerinde mi çalışılacak?",
-        "en": "Is this being built from scratch, or will we work on an existing product/system?"
+        "tr": "Sıfırdan yeni bir çalışma mı olacak, yoksa mevcut bir site veya sistem mi güncellenecek?",
+        "en": "Are we starting from scratch, or updating an existing website or system?"
       },
       "required": true,
       "options": [
         {
           "id": "new",
           "label": {
-            "tr": "Sıfırdan yapılacak",
-            "en": "Built from scratch"
+            "tr": "Sıfırdan yeni kurulacak",
+            "en": "Starting from scratch"
           }
         },
         {
           "id": "existing",
           "label": {
-            "tr": "Mevcut bir ürün/sistem üzerinde çalışılacak",
-            "en": "Work on an existing product/system"
+            "tr": "Mevcut bir site veya sistem var",
+            "en": "Updating an existing website or system"
           }
         }
       ]
@@ -251,215 +131,230 @@
       "id": "existing_system_details",
       "type": "long_text",
       "label": {
-        "tr": "Mevcut bir ürün/sistem varsa bildiğiniz kadarını paylaşın: kullanılan altyapı, domain/hosting, kaynak kodun bulunduğu yer ve hangi erişimlerin mevcut olduğu. Lütfen şifre veya gizli anahtar yazmayın. Sıfırdan bir projeyse boş bırakabilirsiniz.",
-        "en": "If there is an existing product/system, share what you know about its technology, domain/hosting, source code location, and available access. Do not include passwords or secret keys. Leave blank for a new project."
+        "tr": "Mevcut siteniz veya sisteminiz hakkında bildiklerinizi paylaşır mısınız?",
+        "en": "Could you share what you know about your existing website or system?"
       },
-      "required": false
+      "helperText": {
+        "tr": "Varsa site adresini, nerede kurulu olduğunu (WordPress, özel yazılım vb.) ve nelerin değişmesini istediğinizi yazmanız yeterli. Şifre paylaşmayın.",
+        "en": "Share the site address, what platform it runs on (such as WordPress or custom code), and what needs to change. Do not share passwords."
+      },
+      "placeholder": {
+        "tr": "Örnek: ornek.com adresinde eski bir WordPress sitemiz var, mobilde yavaş açılıyor.",
+        "en": "Example: Our current WordPress site at example.com loads slowly on mobile."
+      },
+      "required": false,
+      "showIf": {
+        "questionId": "project_status",
+        "equals": "existing"
+      }
     },
     {
-      "id": "brand_and_design",
+      "id": "app_workflow",
       "type": "long_text",
       "label": {
-        "tr": "Tasarım içeren bir çalışma varsa mevcut logo, renk, yazı tipi, marka rehberi veya hazır tasarımları ve istediğiniz genel tarzı kısaca anlatın. Beğendiğiniz ya da kesinlikle benzemesini istemediğiniz örnek bağlantıları da ekleyebilirsiniz.",
-        "en": "If the project includes design work, briefly describe any existing logo, colors, fonts, brand guidelines or designs, and the overall style you want. You may also include links you like or definitely do not want to resemble."
+        "tr": "Web uygulaması veya portal içinde kullanıcılar nasıl bir akış izlemeli?",
+        "en": "How should users work inside the web application or portal?"
       },
-      "required": false
+      "helperText": {
+        "tr": "Örneğin müşterilerin veya ekibinizin giriş yaptıktan sonra hangi ekranları görüp hangi işlemleri yapacağını kısaca anlatın.",
+        "en": "Describe what your customers or team should see and do after signing in."
+      },
+      "placeholder": {
+        "tr": "Örnek: Müşteriler giriş yapıp sipariş durumlarını ve faturalarını görebilmeli.",
+        "en": "Example: Clients should sign in to track order status and download invoices."
+      },
+      "required": false,
+      "showIf": {
+        "questionId": "project_type",
+        "includes": "application"
+      }
     },
     {
-      "id": "content_and_languages",
-      "type": "long_text",
-      "label": {
-        "tr": "Metin, görsel ve diğer içerikleri kim hazırlayacak? Projenin birden fazla dilde olması gerekiyorsa hangi dilleri desteklemesi gerektiğini de belirtin.",
-        "en": "Who will provide the text, images, and other content? If the project needs multiple languages, also specify which languages should be supported."
-      },
-      "required": false
-    },
-    {
-      "id": "product_features",
+      "id": "practical_features",
       "type": "multi_choice",
       "label": {
-        "tr": "Projede aşağıdaki özelliklerden hangilerine ihtiyaç var? Uygun değilse son seçeneği işaretleyebilirsiniz.",
-        "en": "Which of the following features does the project need? Choose the last option if none apply."
+        "tr": "Sitenizde veya uygulamanızda hangi özellikler olmalı?",
+        "en": "Which features should your site or application include?"
+      },
+      "helperText": {
+        "tr": "İhtiyacınıza uyanların tümünü seçebilirsiniz.",
+        "en": "Select everything that fits your project."
       },
       "required": true,
       "options": [
         {
-          "id": "accounts",
+          "id": "contact_whatsapp",
           "label": {
-            "tr": "Kullanıcı hesabı / giriş sistemi",
-            "en": "User accounts / sign-in"
+            "tr": "İletişim formu ve WhatsApp yönlendirmesi",
+            "en": "Contact form and WhatsApp button"
           }
         },
         {
-          "id": "roles",
+          "id": "self_edit",
           "label": {
-            "tr": "Farklı kullanıcı rolleri ve yetkiler",
-            "en": "Different user roles and permissions"
+            "tr": "Yazıları ve görselleri kendim güncelleyebilme",
+            "en": "Ability to update text and photos myself"
           }
         },
         {
-          "id": "admin_panel",
+          "id": "google_speed",
           "label": {
-            "tr": "Yönetim paneli",
-            "en": "Admin panel"
+            "tr": "Google'da bulunabilirlik ve hızlı açılış",
+            "en": "Good Google visibility and fast loading"
           }
         },
         {
-          "id": "payments",
+          "id": "member_login",
           "label": {
-            "tr": "E-ticaret veya online ödeme",
-            "en": "E-commerce or online payments"
+            "tr": "Üye veya müşteri girişi",
+            "en": "Member or client sign-in"
           }
         },
         {
-          "id": "content_management",
+          "id": "online_payment",
           "label": {
-            "tr": "İçerikleri sonradan yönetebilme",
-            "en": "Ability to manage content later"
+            "tr": "Online ödeme veya sipariş",
+            "en": "Online payments or orders"
           }
         },
         {
           "id": "multilingual",
           "label": {
-            "tr": "Birden fazla dil",
+            "tr": "Birden fazla dil desteği",
             "en": "Multiple languages"
           }
         },
         {
-          "id": "none",
+          "id": "simple_showcase",
           "label": {
-            "tr": "Bunların hiçbiri gerekmiyor / uygun değil",
-            "en": "None of these are needed / applicable"
+            "tr": "Sade bir tanıtım sitesi yeterli",
+            "en": "A simple showcase site is enough"
           }
         }
       ]
     },
     {
-      "id": "seo_performance",
-      "type": "multi_choice",
-      "label": {
-        "tr": "SEO ve hız/performans tarafında öncelikleriniz hangileri?",
-        "en": "What are your priorities regarding SEO and speed/performance?"
-      },
-      "required": true,
-      "options": [
-        {
-          "id": "search_visibility",
-          "label": {
-            "tr": "Google'da daha görünür olmak",
-            "en": "Improve visibility on Google"
-          }
-        },
-        {
-          "id": "technical_seo",
-          "label": {
-            "tr": "Teknik SEO sorunlarını düzeltmek",
-            "en": "Fix technical SEO issues"
-          }
-        },
-        {
-          "id": "fast_loading",
-          "label": {
-            "tr": "Sayfaların/ekranların hızlı açılması",
-            "en": "Fast page/screen loading"
-          }
-        },
-        {
-          "id": "smooth_experience",
-          "label": {
-            "tr": "Akıcı ve takılmayan bir kullanım deneyimi",
-            "en": "A smooth and responsive experience"
-          }
-        },
-        {
-          "id": "core_priority",
-          "label": {
-            "tr": "SEO veya performans projenin ana önceliklerinden biri",
-            "en": "SEO or performance is one of the project's main priorities"
-          }
-        },
-        {
-          "id": "not_priority",
-          "label": {
-            "tr": "Bu projede özel bir SEO/performans beklentim yok",
-            "en": "No special SEO/performance requirement for this project"
-          }
-        }
-      ]
-    },
-    {
-      "id": "service_specific_details",
+      "id": "design_and_content",
       "type": "long_text",
       "label": {
-        "tr": "Seçtiğiniz hizmetlerle ilgili özellikle belirtmem gereken başka bir detay var mı? Örneğin mobilde hedef platformlar, otomasyonda bugün elle yapılan süreç, SEO'da hedeflenen alanlar veya web uygulamasında özel iş akışları.",
-        "en": "Is there any service-specific detail I should know? For example: target mobile platforms, the manual process to automate, SEO priorities, or special workflows in a web application."
+        "tr": "Hazır logo, fotoğraf veya metinleriniz var mı? Beğendiğiniz örnek siteler varsa ekleyebilirsiniz.",
+        "en": "Do you already have a logo, photos, or written copy? You can also share example sites you like."
+      },
+      "helperText": {
+        "tr": "İçeriklerin henüz hazır olmaması sorun değil, birlikte planlayabiliriz.",
+        "en": "If your content is not ready yet, that is fine. We can plan it together."
+      },
+      "placeholder": {
+        "tr": "Örnek: Logomuz hazır, fotoğraflar çekilecek. Şu sitenin sadeliğini beğendik: ...",
+        "en": "Example: Our logo is ready, photos are pending. We like the clean layout of ..."
       },
       "required": false
     },
     {
-      "id": "data_sensitivity",
-      "type": "multi_choice",
+      "id": "budget_range",
+      "type": "single_choice",
       "label": {
-        "tr": "Projede aşağıdaki veri türlerinden hangileri işlenecek?",
-        "en": "Which types of data will the project handle?"
+        "tr": "Bu çalışma için ayırdığınız yaklaşık bütçe aralığı nedir?",
+        "en": "What approximate budget range do you have in mind for this project?"
+      },
+      "helperText": {
+        "tr": "Kapsamı bütçenize uygun biçimde planlayabilmem için yardımcı olur.",
+        "en": "This helps me shape a scope that fits your budget."
       },
       "required": true,
       "options": [
         {
-          "id": "basic_contact",
+          "id": "5000_10000",
           "label": {
-            "tr": "Ad, e-posta, telefon gibi temel iletişim bilgileri",
-            "en": "Basic contact data such as name, email, or phone"
+            "tr": "5.000 - 10.000 TL",
+            "en": "5,000 - 10,000 TRY"
           }
         },
         {
-          "id": "account_data",
+          "id": "10000_20000",
           "label": {
-            "tr": "Kullanıcı hesabı ve profil bilgileri",
-            "en": "User account and profile data"
+            "tr": "10.000 - 20.000 TL",
+            "en": "10,000 - 20,000 TRY"
           }
         },
         {
-          "id": "payment_data",
+          "id": "20000_35000",
           "label": {
-            "tr": "Ödeme veya faturalama ile ilgili veriler",
-            "en": "Payment or billing-related data"
+            "tr": "20.000 - 35.000 TL",
+            "en": "20,000 - 35,000 TRY"
           }
         },
         {
-          "id": "sensitive_other",
+          "id": "over_35000",
           "label": {
-            "tr": "Bunların dışında hassas/özel veriler",
-            "en": "Other sensitive/private data"
+            "tr": "35.000 TL ve üzeri",
+            "en": "35,000 TRY and above"
           }
         },
         {
-          "id": "none",
+          "id": "not_decided",
           "label": {
-            "tr": "Kişisel veya hassas veri işlenmeyecek",
-            "en": "No personal or sensitive data"
+            "tr": "Henüz netleştirmedim / teklif bekliyorum",
+            "en": "Not decided yet / waiting for a quote"
           }
         }
       ]
     },
     {
-      "id": "biggest_concern",
-      "type": "long_text",
+      "id": "timeline",
+      "type": "single_choice",
       "label": {
-        "tr": "Bu projeyle ilgili sizi en çok endişelendiren veya kesinlikle yaşamak istemediğiniz bir durum var mı?",
-        "en": "Is there anything about this project that concerns you most or that you definitely want to avoid?"
+        "tr": "Projeyi ne zaman yayına almayı hedefliyorsunuz?",
+        "en": "When are you aiming to launch?"
       },
-      "required": false
+      "required": true,
+      "options": [
+        {
+          "id": "urgent_2_weeks",
+          "label": {
+            "tr": "En kısa sürede (2 - 3 hafta içinde)",
+            "en": "As soon as possible (within 2 to 3 weeks)"
+          }
+        },
+        {
+          "id": "within_1_2_months",
+          "label": {
+            "tr": "1 - 2 ay içinde",
+            "en": "Within 1 to 2 months"
+          }
+        },
+        {
+          "id": "specific_date",
+          "label": {
+            "tr": "Belirli bir etkinlik veya açılış tarihine yetişmeli",
+            "en": "Needs to be ready for a specific launch or event date"
+          }
+        },
+        {
+          "id": "flexible",
+          "label": {
+            "tr": "Tarih konusunda esneğim, doğru olsun yeter",
+            "en": "My timeline is flexible"
+          }
+        }
+      ]
     },
     {
       "id": "communication_channel",
       "type": "single_choice",
       "label": {
-        "tr": "Proje boyunca sizin için en rahat ana iletişim kanalı hangisi?",
-        "en": "Which primary communication channel is most convenient for you during the project?"
+        "tr": "Süreç boyunca sizinle hangi kanaldan iletişim kurmam daha rahat olur?",
+        "en": "Which communication channel works best for you during the project?"
       },
       "required": true,
       "options": [
+        {
+          "id": "whatsapp_phone",
+          "label": {
+            "tr": "WhatsApp veya Telefon",
+            "en": "WhatsApp or Phone"
+          }
+        },
         {
           "id": "email",
           "label": {
@@ -468,24 +363,10 @@
           }
         },
         {
-          "id": "whatsapp_phone",
-          "label": {
-            "tr": "WhatsApp / Telefon",
-            "en": "WhatsApp / Phone"
-          }
-        },
-        {
-          "id": "slack_discord",
-          "label": {
-            "tr": "Slack / Discord",
-            "en": "Slack / Discord"
-          }
-        },
-        {
           "id": "online_calls",
           "label": {
-            "tr": "Online görüşmeler",
-            "en": "Online calls"
+            "tr": "Online görüntülü görüşme",
+            "en": "Online video call"
           }
         }
       ]

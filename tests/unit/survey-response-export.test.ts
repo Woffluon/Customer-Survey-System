@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import onboardingJson from '@/survey/data/surveys/client-onboarding.json';
+import completionJson from '@/survey/data/surveys/project-completion.json';
 import {
   buildSurveyResponseExport,
   createSurveyResponseAttachment,
@@ -150,5 +152,83 @@ describe('survey response export', () => {
       expect.objectContaining({ question: 'Services', value: ['web', 'brand'], displayValue: ['Website', 'Brand identity'] }),
     ]));
     expect(JSON.stringify(exported)).not.toContain('127.0.0.1');
+  });
+
+  it('omits showIf-hidden questions from client-onboarding export and includes active branches', () => {
+    const onboarding = onboardingJson as SurveyConfig;
+
+    const newSiteExport = buildSurveyResponseExport({
+      surveyConfig: onboarding,
+      answers: {
+        business_name: 'Kuzey Fırın',
+        project_type: ['corporate_website'],
+        project_goal: 'Ürünleri sergilemek',
+        project_status: 'new',
+        existing_system_details: 'stale note that should not export',
+        practical_features: ['contact_whatsapp'],
+        budget_range: '10000_20000',
+        timeline: 'within_1_2_months',
+        communication_channel: 'whatsapp_phone',
+      },
+      respondent,
+      language: 'tr',
+      submittedAt,
+    });
+
+    expect(newSiteExport.format).toBe('survey-response/v1');
+    expect(newSiteExport.answers.map((item) => item.questionId)).not.toContain('existing_system_details');
+    expect(newSiteExport.answers.map((item) => item.questionId)).not.toContain('app_workflow');
+    expect(newSiteExport.answers).toHaveLength(9);
+    expect(newSiteExport.answers.find((item) => item.questionId === 'design_and_content')).toMatchObject({
+      value: null,
+      displayValue: null,
+    });
+
+    const appExport = buildSurveyResponseExport({
+      surveyConfig: onboarding,
+      answers: {
+        business_name: 'Kuzey Klinik',
+        project_type: ['application'],
+        project_goal: 'Hasta portalı',
+        project_status: 'existing',
+        existing_system_details: 'ornek.com WordPress',
+        app_workflow: 'Hasta randevu takibi',
+        practical_features: ['member_login'],
+        budget_range: '20000_35000',
+        timeline: 'flexible',
+        communication_channel: 'email',
+      },
+      respondent,
+      language: 'en',
+      submittedAt,
+    });
+
+    expect(appExport.answers).toHaveLength(11);
+    expect(appExport.answers.find((item) => item.questionId === 'app_workflow')?.value).toBe('Hasta randevu takibi');
+  });
+
+  it('exports project-completion responses cleanly under survey-response/v1', () => {
+    const completion = completionJson as SurveyConfig;
+
+    const exported = buildSurveyResponseExport({
+      surveyConfig: completion,
+      answers: {
+        overall_satisfaction: 5,
+        communication_and_process: 5,
+        value_for_money: 4,
+        recommendation_score: 5,
+        testimonial_permission: 'with_name',
+      },
+      respondent,
+      language: 'tr',
+      submittedAt,
+    });
+
+    expect(exported.format).toBe('survey-response/v1');
+    expect(exported.answers).toHaveLength(7);
+    expect(exported.answers.find((item) => item.questionId === 'testimonial_permission')).toMatchObject({
+      value: 'with_name',
+      displayValue: 'Evet, adım ve işletmemle birlikte paylaşılabilir',
+    });
   });
 });

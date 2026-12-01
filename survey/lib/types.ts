@@ -16,11 +16,21 @@ export interface QuestionOption {
 
 export type AnswerValue = string | string[] | number | undefined;
 
+export interface ShowIfCondition {
+  questionId: string;
+  equals?: string;
+  notEquals?: string;
+  includes?: string;
+}
+
 export interface BaseQuestion {
   id: string;
   type: QuestionType;
   label: LocalizedString;
+  helperText?: LocalizedString;
+  placeholder?: LocalizedString;
   required: boolean;
+  showIf?: ShowIfCondition;
 }
 
 export interface ShortTextQuestion extends BaseQuestion {
@@ -45,6 +55,8 @@ export interface RatingQuestion extends BaseQuestion {
   type: 'rating';
   min: number;
   max: number;
+  minLabel?: LocalizedString;
+  maxLabel?: LocalizedString;
 }
 
 export type Question =

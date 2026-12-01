@@ -23,7 +23,7 @@ export const badgeStyle: React.CSSProperties = {
   fontSize: '11px',
   fontWeight: 600,
   letterSpacing: '1px',
-  color: '#d94625',
+  color: '#c73b1c',
   textTransform: 'uppercase',
   margin: '0 0 8px 0',
 };
@@ -73,7 +73,7 @@ export const questionBoxStyle: React.CSSProperties = {
   padding: '16px',
   backgroundColor: '#fafafa',
   borderRadius: '8px',
-  borderLeft: '4px solid #d94625',
+  borderLeft: '4px solid #c73b1c',
 };
 
 export const questionNumberStyle: React.CSSProperties = {
@@ -115,7 +115,7 @@ export const ratingBoxStyle: React.CSSProperties = {
 export const ratingNumberStyle: React.CSSProperties = {
   fontSize: '24px',
   fontWeight: 700,
-  color: '#d94625',
+  color: '#c73b1c',
 };
 
 export const ratingMaxStyle: React.CSSProperties = {
