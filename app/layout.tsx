@@ -1,17 +1,11 @@
-import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { BASE_URL } from '@/survey/lib/config';
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  variable: '--font-mono',
+  variable: '--font-jetbrains-mono',
   display: 'swap',
 });
 
@@ -22,25 +16,34 @@ function safeJsonStringify(data: unknown): string {
     .replace(/&/g, '\\u0026');
 }
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f4f4f0' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: 'Efe Arabacı | Müşteri Anket & Geri Bildirim Sistemi',
+    default: 'Efe Arabacı | Müşteri Anket ve Keşif Sistemi',
     template: '%s | Efe Arabacı',
   },
   description:
-    'Efe Arabacı (Full-Stack Developer & UI/UX Specialist) tarafından geliştirilen editoryal tasarım diline sahip müşteri keşif, onboarding ve teslimat anket sistemi.',
+    'Efe Arabacı dijital web ve yayın stüdyosu için hazırlanmış müşteri başlangıç keşif ve proje teslimat geri bildirim formu.',
   keywords: [
     'Efe Arabacı',
-    'Full-Stack Developer',
-    'UI/UX Specialist',
+    'Dijital Web Stüdyosu',
+    'Design Engineer',
     'Müşteri Anket Sistemi',
     'Customer Survey System',
-    'Next.js Survey App',
-    'Editorial Web Design',
-    'WebGL Shader Experience',
     'Project Onboarding',
-    'Yazılım Geliştirici',
+    'Client Feedback',
   ],
   authors: [{ name: 'Efe Arabacı', url: BASE_URL }],
   creator: 'Efe Arabacı',
@@ -66,10 +69,10 @@ export const metadata: Metadata = {
     locale: 'tr_TR',
     alternateLocale: 'en_US',
     url: BASE_URL,
-    siteName: 'Efe Arabacı - Müşteri Anket Sistemi',
-    title: 'Efe Arabacı | Müşteri Anket & Geri Bildirim Sistemi',
+    siteName: 'Efe Arabacı — Müşteri Anket Sistemi',
+    title: 'Efe Arabacı | Müşteri Anket ve Keşif Sistemi',
     description:
-      'Full-Stack Developer & UI/UX Specialist Efe Arabacı için özel müşteri onboarding ve keşif anket platformu.',
+      'Efe Arabacı dijital web ve yayın stüdyosu için hazırlanmış müşteri başlangıç keşif ve proje teslimat geri bildirim formu.',
     images: [
       {
         url: `${BASE_URL}/og`,
@@ -81,10 +84,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Efe Arabacı | Müşteri Anket & Geri Bildirim Sistemi',
+    title: 'Efe Arabacı | Müşteri Anket ve Keşif Sistemi',
     description:
-      'Full-Stack Developer & UI/UX Specialist Efe Arabacı için özel müşteri onboarding ve keşif anket platformu.',
-    creator: '@efearabaci',
+      'Efe Arabacı dijital web ve yayın stüdyosu için hazırlanmış müşteri başlangıç keşif ve proje teslimat geri bildirim formu.',
+    creator: '@efearabaci_dev',
     images: [`${BASE_URL}/og`],
   },
   alternates: {
@@ -100,7 +103,7 @@ const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Efe Arabacı',
-  jobTitle: 'Full-Stack Developer & UI/UX Specialist',
+  jobTitle: 'Dijital Web ve Yayın Stüdyosu Kurucusu & Design Engineer',
   url: BASE_URL,
   sameAs: [
     'https://github.com/woffluon',
@@ -108,19 +111,19 @@ const personSchema = {
     'https://x.com/efearabaci_dev',
   ],
   knowsAbout: [
-    'Full-Stack Development',
-    'UI/UX Design',
+    'Web Design & Engineering',
+    'Editorial Systems',
     'Next.js',
     'TypeScript',
     'React',
-    'WebGL Design',
+    'WebGL',
   ],
 };
 
 const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'Efe Arabacı - Müşteri Anket Sistemi',
+  name: 'Efe Arabacı — Müşteri Anket Sistemi',
   url: BASE_URL,
   author: {
     '@type': 'Person',
@@ -135,7 +138,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="tr" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html lang="tr" className={jetbrainsMono.variable} suppressHydrationWarning>
       <head>
         <script
           key="theme-script"
@@ -144,10 +147,11 @@ export default function RootLayout({
               (function() {
                 try {
                   var theme = localStorage.getItem('survey_theme');
-                  if (theme === 'light') {
-                    document.documentElement.classList.remove('dark');
-                  } else {
+                  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  if (theme === 'dark' || (!theme && prefersDark)) {
                     document.documentElement.classList.add('dark');
+                  } else {
+                    document.documentElement.classList.remove('dark');
                   }
                   var lang = localStorage.getItem('survey_lang');
                   if (lang === 'en' || lang === 'tr') {
@@ -170,10 +174,9 @@ export default function RootLayout({
         />
       </head>
 
-      <body className="min-h-screen bg-background text-foreground antialiased font-sans">
+      <body className="min-h-dvh bg-background text-foreground antialiased font-sans">
         {children}
       </body>
     </html>
   );
 }
-

@@ -5,6 +5,7 @@ import { Sun, Moon } from 'lucide-react';
 import { flushSync } from 'react-dom';
 import { cn } from '../lib/utils';
 import { useTheme } from '../lib/theme-context';
+import { useTranslation } from '../i18n/use-translation';
 
 interface DocumentWithViewTransition extends Omit<Document, 'startViewTransition'> {
   startViewTransition?: (callback: () => void) => { ready: Promise<void> };
@@ -12,6 +13,7 @@ interface DocumentWithViewTransition extends Omit<Document, 'startViewTransition
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { isDark, toggleTheme: contextToggleTheme } = useTheme();
+  const { t } = useTranslation();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const baseToggleTheme = useCallback(() => {
@@ -20,7 +22,11 @@ export function ThemeToggle({ className }: { className?: string }) {
 
   const toggleTheme = useCallback(() => {
     const button = buttonRef.current;
-    if (!button) {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!button || prefersReducedMotion) {
       baseToggleTheme();
       return;
     }
@@ -58,13 +64,15 @@ export function ThemeToggle({ className }: { className?: string }) {
           ],
         },
         {
-          duration: 500,
-          easing: 'ease-in-out',
+          duration: 380,
+          easing: 'cubic-bezier(0.65, 0.05, 0.36, 1)',
           pseudoElement: '::view-transition-new(root)',
         }
       );
     });
   }, [baseToggleTheme]);
+
+  const label = isDark ? t('theme.switchToLight') : t('theme.switchToDark');
 
   return (
     <button
@@ -72,19 +80,19 @@ export function ThemeToggle({ className }: { className?: string }) {
       ref={buttonRef}
       onClick={toggleTheme}
       className={cn(
-        'relative p-2 rounded-full bg-surface border border-border hover:border-foreground/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2 text-foreground shadow-xs',
+        'relative min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[2px] bg-surface border border-border text-foreground transition-[border-color,background-color,transform] duration-[160ms] ease-[cubic-bezier(0.22,1,0.36,1)] pointer-fine:hover:border-border-strong active:scale-[0.97]',
         className
       )}
-      aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+      aria-label={label}
     >
       <div className="w-5 h-5 flex items-center justify-center">
         {isDark ? (
-          <Sun className="w-5 h-5 text-foreground" />
+          <Sun className="w-4 h-4 text-foreground" aria-hidden="true" />
         ) : (
-          <Moon className="w-5 h-5 text-foreground" />
+          <Moon className="w-4 h-4 text-foreground" aria-hidden="true" />
         )}
       </div>
-      <span className="sr-only">Toggle theme</span>
+      <span className="sr-only">{label}</span>
     </button>
   );
 }

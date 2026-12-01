@@ -2,14 +2,14 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Efe Arabacı - Müşteri Anket & Geri Bildirim Sistemi',
+    name: 'Efe Arabacı — Müşteri Anket ve Keşif Sistemi',
     short_name: 'Efe Arabacı Anket',
     description:
-      'Full-Stack Developer & UI/UX Specialist Efe Arabacı editoryal müşteri keşif ve geri bildirim sistemi.',
+      'Efe Arabacı dijital web ve yayın stüdyosu müşteri başlangıç keşif ve teslimat değerlendirme platformu.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#09090b',
-    theme_color: '#09090b',
+    background_color: '#f4f4f0',
+    theme_color: '#0a0a0a',
     icons: [
       {
         src: '/favicon.ico',

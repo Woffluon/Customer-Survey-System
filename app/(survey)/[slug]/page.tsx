@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: survey.title,
     description:
       survey.description ||
-      `${survey.title} - Efe Arabacı (Full-Stack Developer & UI/UX Specialist) müşteri geri bildirim ve keşif anketi.`,
+      `${survey.title} — Efe Arabacı (Web & Dijital Yayın Stüdyosu) müşteri keşif ve geri bildirim anketi.`,
     authors: [{ name: 'Efe Arabacı', url: BASE_URL }],
     creator: 'Efe Arabacı',
     robots: {
@@ -44,8 +44,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${survey.title} | Efe Arabacı`,
       description:
         survey.description ||
-        `${survey.title} - Efe Arabacı (Full-Stack Developer & UI/UX Specialist) müşteri geri bildirim ve keşif anketi.`,
-      siteName: 'Efe Arabacı - Müşteri Anket Sistemi',
+        `${survey.title} — Efe Arabacı (Web & Dijital Yayın Stüdyosu) müşteri keşif ve geri bildirim anketi.`,
+      siteName: 'Efe Arabacı — Müşteri Anket Sistemi',
       images: [
         {
           url: `${BASE_URL}/og?title=${encodeURIComponent(survey.title)}`,
@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     twitter: {
       card: 'summary_large_image',
       title: `${survey.title} | Efe Arabacı`,
-      description: survey.description || `${survey.title} - Efe Arabacı`,
+      description: survey.description || `${survey.title} — Efe Arabacı`,
       creator: '@efearabaci',
       images: [`${BASE_URL}/og?title=${encodeURIComponent(survey.title)}`],
     },
@@ -95,7 +95,7 @@ export default async function DirectSurveyPage({ params }: PageProps) {
     author: {
       '@type': 'Person',
       name: 'Efe Arabacı',
-      jobTitle: 'Full-Stack Developer & UI/UX Specialist',
+      jobTitle: 'Web & Dijital Yayın Stüdyosu',
       url: BASE_URL,
     },
     mainEntity: {
@@ -103,7 +103,7 @@ export default async function DirectSurveyPage({ params }: PageProps) {
       name: survey.title,
       description: survey.description,
       numberOfQuestions: survey.questions?.length || 0,
-      educationalUse: 'Client Feedback & Onboarding Discovery',
+      educationalUse: 'Client Discovery & Delivery',
     },
   };
 

@@ -5,9 +5,9 @@ import { HomeView } from '@/survey/components/home-view';
 import { BASE_URL } from '@/survey/lib/config';
 
 export const metadata: Metadata = {
-  title: 'Efe Arabacı | Müşteri Anket & Geri Bildirim Platformu',
+  title: 'Efe Arabacı | Müşteri Anket & Geri Bildirim Sistemi',
   description:
-    'Full-Stack Developer & UI/UX Specialist Efe Arabacı tarafından özel dijital projelere yönelik tasarlanmış editoryal müşteri onboarding, keşif ve teslimat değerlendirme sistemi.',
+    'Web & Dijital Yayın Stüdyosu Efe Arabacı tarafından müşteri keşif, başlangıç ve teslimat değerlendirme süreçleri için tasarlanan anket sistemi.',
   alternates: {
     canonical: BASE_URL,
   },
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const softwareSchema = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
-  name: 'Efe Arabacı Isolated Client Survey System',
+  name: 'Efe Arabacı Müşteri Anket Sistemi',
   operatingSystem: 'Web',
   applicationCategory: 'BusinessApplication',
   offers: {
@@ -27,11 +27,11 @@ const softwareSchema = {
   author: {
     '@type': 'Person',
     name: 'Efe Arabacı',
-    jobTitle: 'Full-Stack Developer & UI/UX Specialist',
+    jobTitle: 'Web & Dijital Yayın Stüdyosu',
     url: BASE_URL,
   },
   description:
-    'Modern, WebGL destekli editoryal arayüzlü müşteri keşif ve geri bildirim toplama platformu.',
+    'Web & Dijital Yayın Stüdyosu Efe Arabacı için müşteri keşif, başlangıç ve teslimat değerlendirme sistemi.',
 };
 
 export default function HomePage() {

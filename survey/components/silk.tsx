@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { OGLRenderingContext } from 'ogl';
 
 export interface SilkProps {
@@ -18,6 +18,22 @@ function hexToNormalizedRGB(hex: string): [number, number, number] {
   const g = parseInt(clean.slice(2, 4), 16) / 255;
   const b = parseInt(clean.slice(4, 6), 16) / 255;
   return [r, g, b];
+}
+
+function subscribeReducedMotion(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  mediaQuery.addEventListener('change', callback);
+  return () => mediaQuery.removeEventListener('change', callback);
+}
+
+function getReducedMotionSnapshot(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function getReducedMotionServerSnapshot(): boolean {
+  return false;
 }
 
 const VERT = /* glsl */ `
@@ -80,38 +96,56 @@ void main() {
 export default function Silk({
   speed = 0.5,
   scale = 1,
-  color = '#7B7481',
+  color = '#ECEAE4',
   noiseIntensity = 1.5,
   rotation = 0,
   className,
 }: SilkProps) {
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
   const programRef = useRef<InstanceType<typeof import('ogl').Program> | null>(null);
   const rendererRef = useRef<InstanceType<typeof import('ogl').Renderer> | null>(null);
   const glRef = useRef<OGLRenderingContext | null>(null);
+  const colorRef = useRef(color);
 
-  // Separate effect for color updates without WebGL re-initialization
   useEffect(() => {
-    if (programRef.current) {
+    colorRef.current = color;
+    if (programRef.current && glRef.current) {
       const [r, g, b] = hexToNormalizedRGB(color);
       programRef.current.uniforms.uColor.value = [r, g, b];
+      glRef.current.clearColor(r, g, b, 1);
     }
   }, [color]);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      return;
+    }
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    let mesh: InstanceType<typeof import('ogl').Mesh>;
-    const startTime = performance.now();
-    const [r, g, b] = hexToNormalizedRGB(color);
-
+    let disposed = false;
+    let contextLost = false;
     let ro: ResizeObserver | null = null;
     let resizeHandler: (() => void) | null = null;
+    let visibilityHandler: (() => void) | null = null;
+    let contextLostHandler: ((e: Event) => void) | null = null;
+    let contextRestoredHandler: (() => void) | null = null;
+
+    const initialColor = colorRef.current;
+    const [r, g, b] = hexToNormalizedRGB(initialColor);
 
     import('ogl').then(({ Renderer, Program, Mesh, Triangle }) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (disposed) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const renderer = new Renderer({ canvas, alpha: false, antialias: true, dpr });
       rendererRef.current = renderer;
       const gl = renderer.gl;
@@ -119,6 +153,7 @@ export default function Silk({
       gl.clearColor(r, g, b, 1);
 
       const resize = () => {
+        if (disposed || contextLost) return;
         const parent = canvas.parentElement;
         const width = parent ? parent.clientWidth : window.innerWidth;
         const height = parent ? parent.clientHeight : window.innerHeight;
@@ -133,12 +168,12 @@ export default function Silk({
         vertex: VERT,
         fragment: FRAG,
         uniforms: {
-          uTime:           { value: 0 },
-          uSpeed:          { value: speed },
-          uScale:          { value: scale },
-          uColor:          { value: [r, g, b] },
+          uTime: { value: 0 },
+          uSpeed: { value: speed },
+          uScale: { value: scale },
+          uColor: { value: [r, g, b] },
           uNoiseIntensity: { value: noiseIntensity },
-          uRotation:       { value: rotation },
+          uRotation: { value: rotation },
         },
       });
       programRef.current = program;
@@ -154,31 +189,80 @@ export default function Silk({
       }
 
       const geo = new Triangle(gl);
-      mesh = new Mesh(gl, { geometry: geo, program });
+      const mesh = new Mesh(gl, { geometry: geo, program });
 
-      const prefersReducedMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (prefersReducedMotion) {
-        program.uniforms.uTime.value = 0;
-        renderer.render({ scene: mesh });
-        return;
-      }
+      let elapsedTime = 0;
+      let lastTimestamp = performance.now();
 
       const loop = (now: number) => {
-        rafRef.current = requestAnimationFrame(loop);
-        const delta = (now - startTime) * 0.0004;
-        program.uniforms.uTime.value = delta;
+        if (disposed || contextLost || document.hidden) {
+          rafRef.current = 0;
+          return;
+        }
+        const dt = Math.min(now - lastTimestamp, 100) * 0.0004;
+        lastTimestamp = now;
+        elapsedTime += dt;
+        program.uniforms.uTime.value = elapsedTime;
         renderer.render({ scene: mesh });
+        rafRef.current = requestAnimationFrame(loop);
       };
 
-      rafRef.current = requestAnimationFrame(loop);
+      const startLoop = () => {
+        if (disposed || contextLost || document.hidden || rafRef.current) return;
+        lastTimestamp = performance.now();
+        rafRef.current = requestAnimationFrame(loop);
+      };
+
+      const stopLoop = () => {
+        if (rafRef.current) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = 0;
+        }
+      };
+
+      visibilityHandler = () => {
+        if (document.hidden) {
+          stopLoop();
+        } else {
+          startLoop();
+        }
+      };
+      document.addEventListener('visibilitychange', visibilityHandler);
+
+      contextLostHandler = (event: Event) => {
+        event.preventDefault();
+        contextLost = true;
+        stopLoop();
+      };
+      contextRestoredHandler = () => {
+        contextLost = false;
+        resize();
+        startLoop();
+      };
+      canvas.addEventListener('webglcontextlost', contextLostHandler);
+      canvas.addEventListener('webglcontextrestored', contextRestoredHandler);
+
+      // Paint initial frame synchronously, then start RAF if tab is active
+      renderer.render({ scene: mesh });
+      if (!document.hidden) {
+        startLoop();
+      }
     });
 
     return () => {
+      disposed = true;
       if (rafRef.current) {
         cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+      if (visibilityHandler) {
+        document.removeEventListener('visibilitychange', visibilityHandler);
+      }
+      if (contextLostHandler) {
+        canvas.removeEventListener('webglcontextlost', contextLostHandler);
+      }
+      if (contextRestoredHandler) {
+        canvas.removeEventListener('webglcontextrestored', contextRestoredHandler);
       }
       if (ro) {
         ro.disconnect();
@@ -193,14 +277,37 @@ export default function Silk({
       rendererRef.current = null;
       glRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [speed, scale, noiseIntensity, rotation]);
+  }, [prefersReducedMotion, speed, scale, noiseIntensity, rotation]);
+
+  if (prefersReducedMotion) {
+    return (
+      <div
+        aria-hidden="true"
+        className={className}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          backgroundColor: color,
+        }}
+      />
+    );
+  }
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className={className}
-      style={{ display: 'block', width: '100%', height: '100%', position: 'absolute', inset: 0 }}
+      style={{
+        display: 'block',
+        width: '100%',
+        height: '100%',
+        position: 'absolute',
+        inset: 0,
+        backgroundColor: color,
+      }}
     />
   );
 }

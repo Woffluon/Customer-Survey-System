@@ -1,20 +1,46 @@
 @import "tailwindcss";
 @import "../survey/styles/tokens.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant pointer-fine (@media (hover: hover) and (pointer: fine));
+
+/* ---------------------------------------------------------------------------
+   PP Neue Montreal — single family, two weights (Book 400, Medium 500)
+--------------------------------------------------------------------------- */
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("/fonts/ppneuemontreal-book.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PP Neue Montreal";
+  src: url("/fonts/ppneuemontreal-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
   /* Typography */
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "PP Neue Montreal", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "PP Neue Montreal", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
 
-  /* Fluid Typography Scale (Major Third Scale) */
-  --text-xs: clamp(0.69rem, 0.66rem + 0.18vw, 0.80rem);
-  --text-sm: clamp(0.83rem, 0.78rem + 0.29vw, 1.00rem);
-  --text-base: clamp(1.00rem, 0.91rem + 0.43vw, 1.25rem);
-  --text-lg: clamp(1.20rem, 1.07rem + 0.63vw, 1.56rem);
-  --text-xl: clamp(1.44rem, 1.26rem + 0.89vw, 1.95rem);
-  --text-2xl: clamp(1.73rem, 1.48rem + 1.24vw, 2.44rem);
-  --text-3xl: clamp(2.07rem, 1.73rem + 1.70vw, 3.05rem);
-  --text-4xl: clamp(2.49rem, 2.03rem + 2.31vw, 3.82rem);
+  /* Fluid Typography Scale (min 13px / 0.8125rem) */
+  --text-xs: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.84rem + 0.18vw, 1rem);
+  --text-base: clamp(1rem, 0.94rem + 0.3vw, 1.15rem);
+  --text-lg: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+  --text-xl: clamp(1.35rem, 1.2rem + 0.75vw, 1.85rem);
+  --text-2xl: clamp(1.65rem, 1.42rem + 1.1vw, 2.3rem);
+  --text-3xl: clamp(2rem, 1.68rem + 1.55vw, 2.9rem);
+  --text-4xl: clamp(2.4rem, 1.98rem + 2.1vw, 3.6rem);
 
   /* Color Mapping */
   --color-background: var(--bg);
@@ -23,6 +49,7 @@
   --color-muted: var(--muted);
   --color-surface: var(--surface);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-primary: var(--primary);
   --color-card: var(--card);
   --color-secondary: var(--secondary);
@@ -30,13 +57,71 @@
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+    overflow-x: clip;
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+
   body {
     background-color: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
-    font-feature-settings: "locl" 1, "kern" 1;
+    font-weight: 400;
+    font-feature-settings: "kern" 1, "liga" 1, "locl" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+    text-wrap: balance;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  a,
+  [role="button"],
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 
   ::view-transition-old(root),
@@ -46,7 +131,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after {
+    *,
+    ::before,
+    ::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -56,7 +143,6 @@
 }
 
 @layer utilities {
-  /* Grain/noise overlay - matched 100% with portfolio */
   .bg-grain {
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   }

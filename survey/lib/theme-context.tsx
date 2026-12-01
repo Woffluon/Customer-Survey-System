@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useCallback, useSyncExternalStore } from 'react';
 
 interface ThemeContextType {
   isDark: boolean;
@@ -9,44 +9,74 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function subscribeToTheme(callback: () => void): () => void {
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.attributeName === 'class') {
+        callback();
+        break;
+      }
+    }
+  });
+
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class'],
+  });
+
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === 'survey_theme') {
+      if (event.newValue === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else if (event.newValue === 'light') {
+        document.documentElement.classList.remove('dark');
+      }
+      callback();
+    }
+  };
+
+  window.addEventListener('storage', handleStorage);
+
+  return () => {
+    observer.disconnect();
+    window.removeEventListener('storage', handleStorage);
+  };
+}
+
+function getThemeSnapshot(): boolean {
+  return document.documentElement.classList.contains('dark');
+}
+
+function getServerThemeSnapshot(): boolean {
+  return false;
+}
+
 export function ThemeProvider({ children }: { children?: React.ReactNode }) {
-  const [isDark, setIsDark] = useState<boolean>(false);
-  const [mounted, setMounted] = useState<boolean>(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const updateThemeState = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-
-    updateThemeState();
-
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.attributeName === 'class') {
-          updateThemeState();
-        }
-      });
-    });
-
-    observer.observe(document.documentElement, { attributes: true });
-    return () => observer.disconnect();
-  }, []);
+  const isDark = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  );
 
   const toggleTheme = useCallback(() => {
-    const nextDark = !isDark;
-    setIsDark(nextDark);
+    const currentDark = document.documentElement.classList.contains('dark');
+    const nextDark = !currentDark;
+
     if (nextDark) {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('survey_theme', 'dark');
     } else {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('survey_theme', 'light');
     }
-  }, [isDark]);
+
+    try {
+      localStorage.setItem('survey_theme', nextDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }, []);
 
   return (
-    <ThemeContext.Provider value={{ isDark: mounted ? isDark : false, toggleTheme }}>
+    <ThemeContext.Provider value={{ isDark, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

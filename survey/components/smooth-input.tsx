@@ -8,6 +8,7 @@ import {
 } from 'framer-motion';
 import React, {
   type ComponentPropsWithoutRef,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -20,6 +21,33 @@ const PASSWORD_CHAR =
     : '\u2022';
 
 const SPRING = { stiffness: 500, damping: 30, mass: 0.5 };
+
+interface CachedInputMetrics {
+  font: string;
+  letterSpacing: string;
+  paddingLeft: number;
+  paddingRight: number;
+}
+
+function readInputMetrics(input: HTMLInputElement): CachedInputMetrics {
+  const s = window.getComputedStyle(input);
+  const isPassword = input.type === 'password';
+  let fontSize = s.fontSize;
+  if (
+    PASSWORD_CHAR === '\u2022' &&
+    isPassword &&
+    typeof navigator !== 'undefined' &&
+    !navigator.userAgent.match(/chrome|chromium|crios/i)
+  ) {
+    fontSize = `${parseFloat(fontSize) + 6.25}px`;
+  }
+  return {
+    font: `${s.fontStyle} ${s.fontWeight} ${fontSize} ${s.fontFamily}`,
+    letterSpacing: s.letterSpacing,
+    paddingLeft: parseFloat(s.paddingLeft) || 0,
+    paddingRight: parseFloat(s.paddingRight) || 0,
+  };
+}
 
 // ---------------------------------------------------------------------------
 // SmoothInput — single-line
@@ -43,11 +71,13 @@ export function SmoothInput({
   const [internalValue, setInternalValue] = useState<string>(
     typeof defaultValue === 'string' ? defaultValue : '',
   );
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
   const caretX = useMotionValue(0);
   const caretOpacity = useMotionValue(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
+  const metricsRef = useRef<CachedInputMetrics | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   const isControlled = value !== undefined;
@@ -58,103 +88,117 @@ export function SmoothInput({
     prefersReducedMotion ? { stiffness: 10000, damping: 100, mass: 0.1 } : SPRING,
   );
 
-  const isTouchDevice =
-    typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
-
-  const syncMeasureSpan = () => {
-    if (typeof window === 'undefined') return;
-    const input = inputRef.current;
-    const span = measureRef.current;
-    if (!input || !span) return;
-    const s = window.getComputedStyle(input);
-    const isPassword = input.type === 'password';
-    let fontSize = s.fontSize;
-    if (
-      PASSWORD_CHAR === '\u2022' &&
-      isPassword &&
-      typeof navigator !== 'undefined' &&
-      !navigator.userAgent.match(/chrome|chromium|crios/i)
-    ) {
-      fontSize = `${parseFloat(fontSize) + 6.25}px`;
-    }
-    span.style.font = `${s.fontStyle} ${s.fontWeight} ${fontSize} ${s.fontFamily}`;
-    span.style.letterSpacing = s.letterSpacing;
-  };
-
-  const measurePrefixWidth = (text: string): number | null => {
+  const syncMetrics = useCallback(() => {
     if (typeof window === 'undefined') return null;
     const input = inputRef.current;
     const span = measureRef.current;
     if (!input || !span) return null;
-    syncMeasureSpan();
-    span.textContent = text;
-    const paddingLeft = parseFloat(window.getComputedStyle(input).paddingLeft) || 0;
-    return text.length > 0 ? span.offsetWidth + paddingLeft : paddingLeft - 1;
-  };
+    const metrics = readInputMetrics(input);
+    metricsRef.current = metrics;
+    span.style.font = metrics.font;
+    span.style.letterSpacing = metrics.letterSpacing;
+    return metrics;
+  }, []);
 
-  const scrollCaretIntoView = (target: HTMLInputElement, absW: number) => {
-    if (typeof window === 'undefined') return;
-    const s = window.getComputedStyle(target);
-    const pl = parseFloat(s.paddingLeft) || 0;
-    const pr = parseFloat(s.paddingRight) || 0;
-    const maxScroll = Math.max(0, target.scrollWidth - target.clientWidth);
-    const visRight = target.scrollLeft + target.clientWidth - pr;
-    const visLeft = target.scrollLeft + pl;
-    if (absW > visRight) {
-      target.scrollLeft = Math.min(absW - target.clientWidth + pr, maxScroll);
-    } else if (absW < visLeft) {
-      target.scrollLeft = Math.max(0, absW - pl);
-    }
-  };
+  const getMetrics = useCallback(
+    (target: HTMLInputElement): CachedInputMetrics | null => {
+      if (metricsRef.current) return metricsRef.current;
+      const metrics = readInputMetrics(target);
+      metricsRef.current = metrics;
+      const span = measureRef.current;
+      if (span) {
+        span.style.font = metrics.font;
+        span.style.letterSpacing = metrics.letterSpacing;
+      }
+      return metrics;
+    },
+    [],
+  );
 
-  const getCaretIndex = (target: HTMLInputElement) => {
-    const ss = target.selectionStart ?? 0;
-    const se = target.selectionEnd ?? 0;
-    return ss === se ? ss : target.selectionDirection === 'backward' ? ss : se;
-  };
+  const measurePrefixWidth = useCallback(
+    (target: HTMLInputElement, text: string, metrics: CachedInputMetrics): number | null => {
+      const span = measureRef.current;
+      if (!span) return null;
+      span.textContent = text;
+      return text.length > 0 ? span.offsetWidth + metrics.paddingLeft : metrics.paddingLeft - 1;
+    },
+    [],
+  );
 
-  const updateCaretFromInput = (target: HTMLInputElement) => {
-    if (typeof window === 'undefined' || isTouchDevice) return;
-    const ss = target.selectionStart ?? 0;
-    const se = target.selectionEnd ?? 0;
-    const hasSelection = ss !== se;
-    const idx = getCaretIndex(target);
-    const isPassword = target.type === 'password';
-    const textBefore = isPassword
-      ? PASSWORD_CHAR.repeat(idx)
-      : target.value.slice(0, idx);
+  const scrollCaretIntoView = useCallback(
+    (target: HTMLInputElement, absW: number, metrics: CachedInputMetrics) => {
+      const pl = metrics.paddingLeft;
+      const pr = metrics.paddingRight;
+      const maxScroll = Math.max(0, target.scrollWidth - target.clientWidth);
+      const visRight = target.scrollLeft + target.clientWidth - pr;
+      const visLeft = target.scrollLeft + pl;
+      if (absW > visRight) {
+        target.scrollLeft = Math.min(absW - target.clientWidth + pr, maxScroll);
+      } else if (absW < visLeft) {
+        target.scrollLeft = Math.max(0, absW - pl);
+      }
+    },
+    [],
+  );
 
-    const absW = measurePrefixWidth(textBefore);
-    if (absW === null) return;
+  const updateCaretFromInput = useCallback(
+    (target: HTMLInputElement) => {
+      if (typeof window === 'undefined' || isTouchDevice) return;
+      const ss = target.selectionStart ?? 0;
+      const se = target.selectionEnd ?? 0;
+      const hasSelection = ss !== se;
+      const idx = ss === se ? ss : target.selectionDirection === 'backward' ? ss : se;
+      const isPassword = target.type === 'password';
+      const textBefore = isPassword
+        ? PASSWORD_CHAR.repeat(idx)
+        : target.value.slice(0, idx);
 
-    scrollCaretIntoView(target, absW);
+      const metrics = getMetrics(target);
+      if (!metrics) return;
 
-    const s = window.getComputedStyle(target);
-    const pl = parseFloat(s.paddingLeft) || 0;
-    const pr = parseFloat(s.paddingRight) || 0;
-    const pos = absW - target.scrollLeft;
-    const minX = pl - 1;
-    const maxX = target.clientWidth - pr;
-    const visible = pos >= minX && pos <= maxX + 1;
+      const absW = measurePrefixWidth(target, textBefore, metrics);
+      if (absW === null) return;
 
-    caretX.set(Math.min(pos, maxX));
+      scrollCaretIntoView(target, absW, metrics);
 
-    if (!visible || hasSelection) {
-      caretOpacity.set(0);
-    } else {
-      caretOpacity.set(1);
-    }
-  };
+      const pl = metrics.paddingLeft;
+      const pr = metrics.paddingRight;
+      const pos = absW - target.scrollLeft;
+      const minX = pl - 1;
+      const maxX = target.clientWidth - pr;
+      const visible = pos >= minX && pos <= maxX + 1;
 
-  const updateCaretRef = useRef(updateCaretFromInput);
-  updateCaretRef.current = updateCaretFromInput;
-  const caretOpacityRef = useRef(caretOpacity);
-  caretOpacityRef.current = caretOpacity;
+      caretX.set(Math.min(pos, maxX));
+
+      if (!visible || hasSelection) {
+        caretOpacity.set(0);
+      } else {
+        caretOpacity.set(1);
+      }
+    },
+    [caretOpacity, caretX, getMetrics, isTouchDevice, measurePrefixWidth, scrollCaretIntoView],
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mediaQuery = window.matchMedia('(pointer: coarse)');
+    const updateTouchState = () => setIsTouchDevice(mediaQuery.matches);
+    updateTouchState();
+    mediaQuery.addEventListener('change', updateTouchState);
+    return () => mediaQuery.removeEventListener('change', updateTouchState);
+  }, []);
+
+  useEffect(() => {
+    if (isTouchDevice) return;
+    syncMetrics();
+  }, [isTouchDevice, syncMetrics, type]);
 
   useEffect(() => {
     const input = inputRef.current;
-    if (input && document.activeElement === input) updateCaretRef.current(input);
-  }, [inputValue]);
+    if (!isTouchDevice && input && document.activeElement === input) {
+      updateCaretFromInput(input);
+    }
+  }, [inputValue, isTouchDevice, updateCaretFromInput]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || isTouchDevice) return;
@@ -162,35 +206,45 @@ export function SmoothInput({
     const container = containerRef.current;
     if (!input || !container) return;
 
+    const refreshAndUpdate = () => {
+      syncMetrics();
+      if (document.activeElement === input) {
+        updateCaretFromInput(input);
+      }
+    };
     const updateIfFocused = () => {
-      if (document.activeElement === input) updateCaretRef.current(input);
+      if (document.activeElement === input) {
+        updateCaretFromInput(input);
+      }
     };
     const onSelectionChange = () => {
       if (document.activeElement !== input) return;
       requestAnimationFrame(() => {
-        if (document.activeElement === input) updateCaretRef.current(input);
+        if (document.activeElement === input) {
+          updateCaretFromInput(input);
+        }
       });
     };
 
     document.addEventListener('selectionchange', onSelectionChange);
     if (document.fonts) {
-      document.fonts.addEventListener('loadingdone', updateIfFocused);
-      void document.fonts.ready.then(updateIfFocused);
+      document.fonts.addEventListener('loadingdone', refreshAndUpdate);
+      void document.fonts.ready.then(refreshAndUpdate);
     }
     input.addEventListener('scroll', updateIfFocused);
 
-    const ro = new ResizeObserver(updateIfFocused);
+    const ro = new ResizeObserver(refreshAndUpdate);
     ro.observe(container);
 
     return () => {
       document.removeEventListener('selectionchange', onSelectionChange);
       if (document.fonts) {
-        document.fonts.removeEventListener('loadingdone', updateIfFocused);
+        document.fonts.removeEventListener('loadingdone', refreshAndUpdate);
       }
       input.removeEventListener('scroll', updateIfFocused);
       ro.disconnect();
     };
-  }, [isTouchDevice]);
+  }, [isTouchDevice, syncMetrics, updateCaretFromInput]);
 
   return (
     <div className={cn('relative', wrapperClassName)}>
@@ -206,26 +260,29 @@ export function SmoothInput({
           value={inputValue}
           className={cn(
             'col-start-1 col-end-2 row-start-1 row-end-2',
-            'w-full px-4 py-3 bg-background border border-border rounded-xl',
-            'text-foreground text-sm placeholder:text-muted/60',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:border-foreground transition-colors',
+            'w-full min-h-[44px] px-4 py-3 bg-background border border-border rounded-[2px]',
+            'text-foreground text-[16px] pointer-fine:text-sm placeholder:text-muted/60',
+            'transition-[border-color,background-color] duration-[160ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
+            'pointer-fine:hover:border-border-strong focus:outline-none focus-visible:border-accent',
             className,
           )}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             if (!isControlled) setInternalValue(e.target.value);
             onChange?.(e);
             if (!isTouchDevice) {
-              requestAnimationFrame(() => updateCaretRef.current(e.target));
+              const target = e.target;
+              requestAnimationFrame(() => updateCaretFromInput(target));
             }
           }}
           onFocus={(e: React.FocusEvent<HTMLInputElement>) => {
             onFocus?.(e);
             if (!isTouchDevice) {
-              requestAnimationFrame(() => updateCaretRef.current(e.target));
+              const target = e.target;
+              requestAnimationFrame(() => updateCaretFromInput(target));
             }
           }}
           onBlur={(e: React.FocusEvent<HTMLInputElement>) => {
-            caretOpacityRef.current.set(0);
+            caretOpacity.set(0);
             onBlur?.(e);
           }}
         />
@@ -271,9 +328,10 @@ export function SmoothTextarea({
         defaultValue={defaultValue}
         onChange={onChange}
         className={cn(
-          'w-full px-4 py-3 bg-background border border-border rounded-xl',
-          'text-foreground text-sm placeholder:text-muted/60',
-          'focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:border-foreground transition-colors',
+          'w-full px-4 py-3 bg-background border border-border rounded-[2px]',
+          'text-foreground text-[16px] pointer-fine:text-sm placeholder:text-muted/60',
+          'transition-[border-color,background-color] duration-[160ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
+          'pointer-fine:hover:border-border-strong focus:outline-none focus-visible:border-accent',
           'resize-y min-h-[120px]',
           'caret-foreground',
           className,

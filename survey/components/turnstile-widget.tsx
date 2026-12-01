@@ -17,16 +17,18 @@ export function TurnstileWidget({
 
   return (
     <div className="flex justify-center my-4">
-      <Turnstile
-        siteKey={siteKey}
-        onSuccess={onSuccess}
-        onError={onError}
-        onExpire={onExpire}
-        options={{
-          theme: 'auto',
-          size: 'normal',
-        }}
-      />
+      <div className="rounded-[2px] overflow-hidden">
+        <Turnstile
+          siteKey={siteKey}
+          onSuccess={onSuccess}
+          onError={onError}
+          onExpire={onExpire}
+          options={{
+            theme: 'auto',
+            size: 'normal',
+          }}
+        />
+      </div>
     </div>
   );
 }
